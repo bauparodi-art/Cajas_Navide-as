@@ -1,0 +1,36 @@
+VOTACIÓN DE CAJAS NAVIDEÑAS — PASOS (≈10 min)
+================================================
+
+A) BACKEND: Google Sheet que guarda los votos
+1. Creá una Google Sheet nueva (ej. "Votación cajas").
+2. Menú Extensiones > Apps Script. Borrá lo que haya y pegá todo Codigo_AppsScript.gs. Guardá.
+3. Arriba elegí la función "setup" y tocá ▶ Ejecutar. Aceptá los permisos
+   (cuenta Google > "Configuración avanzada" > "Ir a ... (no seguro)" — es tu propio script).
+   Se crean las hojas "Votos" y "Resultados".
+4. Implementar > Nueva implementación > tipo "Aplicación web".
+   - Ejecutar como: Yo
+   - Quién tiene acceso: Cualquier usuario   <-- IMPORTANTE
+   Implementar y copiá la URL que termina en /exec.
+
+B) WEB
+5. Abrí index.html con un editor de texto (Bloc de notas sirve) y reemplazá
+   PEGAR_URL_DEL_APPS_SCRIPT_AQUI por la URL /exec. Guardá.
+6. Subí la carpeta completa (index.html + qr.html + carpeta fotos) a:
+   - Netlify Drop: https://app.netlify.com/drop  (arrastrás la carpeta; creá cuenta gratis para que no expire)
+   - o GitHub Pages si ya usás GitHub.
+   Te da un link público (ej. https://votacion-cajas.netlify.app).
+
+C) QR Y RESULTADOS
+7. QR para imprimir: abrí  TU-LINK/qr.html  (genera el QR de la web automáticamente).
+8. Resultados: en la Sheet, hoja "Resultados" (ranking en vivo) y "Votos" (detalle de quién votó qué).
+   Solo vos ves la planilla; los votantes nunca ven resultados.
+9. Para cerrar la votación: en Apps Script cambiá VOTACION_ABIERTA = false, guardá y
+   Implementar > Administrar implementaciones > editar > Versión: nueva > Implementar.
+
+AGREGAR CAJAS QUE FALTAN
+- Poné la foto en /fotos con el nombre exacto (ej. T18.jpg) y agregá 'T18' a la lista FOTOS en index.html.
+
+LIMITACIONES (a tener en cuenta)
+- El control de "1 voto por persona" es por nombre + apellido (sin tildes ni mayúsculas).
+  Alguien podría votar dos veces usando otro nombre. Revisá la hoja "Votos" si querés depurar.
+- Probá un voto antes de compartir el QR y después borrá esa fila de "Votos".

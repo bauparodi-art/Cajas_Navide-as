@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Votá tu caja favorita</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@700;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: festivo, cálido, de oficina
+   IDEA: etiqueta de regalo colgada de cada caja
+   PICTURE: la grilla de cajas es el protagonista
+   COLOUR+TYPE: verde pino, rojo moño, blanco; Grandstander + Nunito
+   LAYOUT: encabezado corto, buscador, grilla, barra de voto fija abajo */
+:root{color-scheme:light;--pino:#0f3d2e;--pino2:#165c45;--rojo:#d62839;--oro:#f2c14e;--bg:#f6f4ef;--ink:#1b1b1b;--card:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Grandstander,Nunito,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+button,input{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--oro);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--pino);color:#fff;padding:clamp(24px,5vw,48px) max(5vw,16px) 28px;position:relative;overflow:hidden}
+.top::after{content:"";position:absolute;inset:auto 0 0 0;height:10px;background:repeating-linear-gradient(90deg,var(--rojo) 0 24px,#fff 24px 48px)}
+.top h1{font-size:clamp(32px,6vw,52px)}
+.top p{margin:10px 0 0;max-width:60ch;opacity:.9}
+.tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:20px max(5vw,16px) 0;max-width:1240px;margin:0 auto}
+.tools input{flex:1 1 220px;max-width:340px;height:46px;padding:0 14px;border:2px solid #d8d3c7;border-radius:12px;background:#fff;font-size:16px}
+.tools small{color:#5b5b5b}
+.aviso{margin:16px max(5vw,16px) 0;padding:12px 16px;border-radius:12px;background:#fff3d1;border:1px solid #e9cf86;display:none;max-width:1240px}
+</style>
+<header class="top">
+  <h1 id="titulo">Concurso de cajas navideñas</h1>
+  <p>Mirá todas las cajas, elegí tu favorita y dejá tu voto con nombre y apellido. <b>Un voto por persona.</b></p>
+</header>
+<div class="tools">
+  <input id="q" type="search" placeholder="Buscar caja (ej. T15 o M3)" aria-label="Buscar caja">
+  <small id="cuenta"></small>
+</div>
+<div class="aviso" id="aviso"></div>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:14px;padding:20px max(5vw,16px) 120px;max-width:1240px;margin:0 auto}
+.card{background:var(--card);border-radius:16px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.06),0 6px 18px rgba(15,61,46,.08);display:flex;flex-direction:column;border:3px solid transparent;transition:border-color .15s,transform .15s}
+.card.sel{border-color:var(--rojo);transform:translateY(-3px)}
+.ph{position:relative;aspect-ratio:3/4;background:#e9e5db;border:0;padding:0;display:block;width:100%}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.tag{position:absolute;top:10px;left:10px;background:#fff;color:var(--pino);font:800 18px/1 Grandstander,sans-serif;padding:7px 12px 7px 18px;border-radius:4px 10px 10px 4px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.tag::before{content:"";position:absolute;left:6px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--rojo)}
+.pick{margin:10px;height:44px;border-radius:10px;border:2px solid var(--pino);background:#fff;color:var(--pino);font-weight:800}
+.card.sel .pick{background:var(--rojo);border-color:var(--rojo);color:#fff}
+.vacio{grid-column:1/-1;text-align:center;color:#666;padding:40px 0}
+</style>
+<main class="grid" id="grid"></main>
+
+<style>
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--pino);color:#fff;padding:12px max(5vw,16px) calc(12px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center;justify-content:space-between;transform:translateY(110%);transition:transform .2s;z-index:5}
+.bar.on{transform:none}
+.bar b{font-family:Grandstander,sans-serif;font-size:22px}
+.btn{height:48px;padding:0 22px;border-radius:12px;border:0;background:var(--rojo);color:#fff;font-weight:800;font-size:16px}
+.btn.alt{background:#fff;color:var(--pino);border:2px solid var(--pino)}
+.ov{position:fixed;inset:0;background:rgba(10,30,22,.72);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.ov.on{display:flex}
+.box{background:#fff;border-radius:18px;width:min(440px,100%);max-height:92vh;overflow:auto;padding:22px}
+.box h2{font-size:28px;color:var(--pino)}
+.box label{display:block;font-weight:800;margin:14px 0 6px}
+.box input{width:100%;height:48px;padding:0 12px;border:2px solid #d8d3c7;border-radius:10px;font-size:16px}
+.mini{display:flex;gap:12px;align-items:center;margin-top:12px}
+.mini img{width:72px;height:96px;object-fit:cover;border-radius:8px}
+.err{color:var(--rojo);font-weight:700;min-height:1.5em;margin:10px 0 0}
+.acts{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.lb{flex-direction:column;gap:12px}
+.lb img{max-width:min(92vw,560px);max-height:76vh;border-radius:14px;object-fit:contain;background:#111}
+.ok{text-align:center}
+.ok .big{font-size:56px;line-height:1}
+</style>
+<div class="bar" id="bar">
+  <span>Tu elección: <b id="selTxt"></b></span>
+  <button class="btn" id="votarBtn">Votar</button>
+</div>
+
+<div class="ov lb" id="lb" role="dialog" aria-modal="true" aria-label="Foto ampliada">
+  <img id="lbImg" alt="">
+  <div class="acts">
+    <button class="btn alt" id="lbCerrar">Cerrar</button>
+    <button class="btn" id="lbElegir">Elegir esta caja</button>
+  </div>
+</div>
+
+<div class="ov" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTit">
+  <form class="box" id="form" novalidate>
+    <h2 id="mTit">Confirmá tu voto</h2>
+    <div class="mini"><img id="mImg" alt=""><div>Vas a votar por la caja <b id="mCod"></b>.<br><small>Una vez enviado no se puede cambiar.</small></div></div>
+    <label for="nom">Nombre</label>
+    <input id="nom" autocomplete="given-name" maxlength="60" required>
+    <label for="ape">Apellido</label>
+    <input id="ape" autocomplete="family-name" maxlength="60" required>
+    <p class="err" id="err" aria-live="polite"></p>
+    <div class="acts">
+      <button type="button" class="btn alt" id="mCancel">Volver</button>
+      <button type="submit" class="btn" id="mEnviar">Enviar voto</button>
+    </div>
+  </form>
+</div>
+
+<div class="ov" id="gracias" role="dialog" aria-modal="true">
+  <div class="box ok">
+    <div class="big">🎄</div>
+    <h2>¡Gracias por votar!</h2>
+    <p id="gTxt"></p>
+    <div class="acts" style="justify-content:center"><button class="btn" id="gCerrar">Listo</button></div>
+  </div>
+</div>
+
+<script>
+{
+// ===== CONFIGURACIÓN =====
+// 1) Pegá acá la URL de tu Apps Script (termina en /exec)
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyN9dOUSIzchpCd8GqILc4lTgJNxZuhpLK606vOvOJmNGX5WYqTAoHhYEpxN8-AaFxg/exec';
+// 2) Lista de cajas: cada nombre debe coincidir con fotos/NOMBRE.jpg
+const FOTOS = ['M1','M2','M3','M4','M5','M6','M7','M8','M9','M10','M11','M12','M13','M14','T15','T16','T17','T18','T19','T20','T21','T22','T23','T24','T25','T26','T27','T28','T29','T30','T31','T32','T33','T34','T35','T36','T37','T38','T39','T40','T41','T42','T43'];
+// =========================
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const src = c => 'fotos/' + encodeURIComponent(c) + '.jpg';
+let sel = null, enviando = false;
+
+const render = () => {
+  const q = $('q').value.trim().toUpperCase();
+  const lista = FOTOS.filter(c => c.toUpperCase().includes(q));
+  $('cuenta').textContent = lista.length + ' de ' + FOTOS.length + ' cajas';
+  $('grid').innerHTML = lista.length ? lista.map(c => `
+    <article class="card${c === sel ? ' sel' : ''}" data-c="${esc(c)}">
+      <button class="ph" data-ver="${esc(c)}" aria-label="Ver caja ${esc(c)} en grande">
+        <img src="${src(c)}" alt="Caja ${esc(c)}" loading="lazy"><span class="tag">${esc(c)}</span>
+      </button>
+      <button class="pick" data-pick="${esc(c)}">${c === sel ? '✓ Elegida' : 'Elegir'}</button>
+    </article>`).join('') : '<p class="vacio">No hay cajas con ese código.</p>';
+};
+
+const elegir = c => {
+  sel = sel === c ? null : c;
+  $('selTxt').textContent = sel || '';
+  $('bar').classList.toggle('on', !!sel);
+  render();
+};
+
+const abrir = id => { $(id).classList.add('on'); document.body.style.overflow = 'hidden'; };
+const cerrar = id => { $(id).classList.remove('on'); document.body.style.overflow = ''; };
+
+$('grid').addEventListener('click', e => {
+  const v = e.target.closest('[data-ver]'), p = e.target.closest('[data-pick]');
+  if (p) elegir(p.dataset.pick);
+  else if (v) { $('lbImg').src = src(v.dataset.ver); $('lbImg').alt = 'Caja ' + v.dataset.ver; $('lb').dataset.c = v.dataset.ver; abrir('lb'); }
+});
+$('q').addEventListener('input', render);
+$('lbCerrar').onclick = () => cerrar('lb');
+$('lbElegir').onclick = () => { cerrar('lb'); if (sel !== $('lb').dataset.c) elegir($('lb').dataset.c); };
+
+$('votarBtn').onclick = () => {
+  if (!sel) return;
+  $('mCod').textContent = sel; $('mImg').src = src(sel); $('err').textContent = '';
+  abrir('modal'); setTimeout(() => $('nom').focus(), 50);
+};
+$('mCancel').onclick = () => cerrar('modal');
+$('gCerrar').onclick = () => cerrar('gracias');
+document.addEventListener('keydown', e => { if (e.key === 'Escape') ['lb','modal','gracias'].forEach(cerrar); });
+
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (enviando) return;
+  const nombre = $('nom').value.trim(), apellido = $('ape').value.trim();
+  if (nombre.length < 2 || apellido.length < 2) { $('err').textContent = 'Completá nombre y apellido.'; return; }
+  if (!/^https:\/\/script\.google\.com\//.test(SCRIPT_URL)) { $('err').textContent = 'La votación todavía no está conectada (falta la URL del script).'; return; }
+  enviando = true; $('mEnviar').disabled = true; $('mEnviar').textContent = 'Enviando…'; $('err').textContent = '';
+  try {
+    const r = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ nombre, apellido, foto: sel }) });
+    const d = await r.json();
+    if (d.ok) {
+      try { localStorage.setItem('votoCajas', sel); } catch (_) {}
+      cerrar('modal');
+      $('gTxt').textContent = nombre + ', tu voto por la caja ' + sel + ' quedó registrado.';
+      abrir('gracias'); marcarVotado(sel);
+    } else if (d.error === 'ya_voto') {
+      $('err').textContent = 'Ya hay un voto registrado con ese nombre y apellido.';
+    } else if (d.error === 'cerrada') {
+      $('err').textContent = 'La votación está cerrada.';
+    } else {
+      $('err').textContent = 'No se pudo registrar el voto. Probá de nuevo.';
+    }
+  } catch (_) {
+    $('err').textContent = 'Error de conexión. Revisá internet y probá de nuevo.';
+  } finally {
+    enviando = false; $('mEnviar').disabled = false; $('mEnviar').textContent = 'Enviar voto';
+  }
+});
+
+const marcarVotado = c => {
+  $('aviso').style.display = 'block';
+  $('aviso').textContent = 'Desde este celular ya se votó por la caja ' + c + '. ¡Gracias!';
+};
+try { const v = localStorage.getItem('votoCajas'); if (v) marcarVotado(v); } catch (_) {}
+render();
+}
+</script>
+</body>
+</html>

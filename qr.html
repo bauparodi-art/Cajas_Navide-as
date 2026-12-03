@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR de la votación</title>
+<link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@800&family=Nunito:wght@600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#0f3d2e;color:#fff;font:18px Nunito,sans-serif;text-align:center;padding:24px}
+h1{font:800 clamp(32px,6vw,56px)/1.05 Grandstander,sans-serif;margin:0}
+#qr{background:#fff;padding:20px;border-radius:18px}
+#url{word-break:break-all;opacity:.85;font-size:15px}
+</style>
+</head>
+<body>
+<h1>¡Votá tu caja favorita!</h1>
+<div id="qr"></div>
+<p>Escaneá el código con la cámara del celular</p>
+<p id="url"></p>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+  const url = location.href.replace(/qr\.html.*$/, '');
+  document.getElementById('url').textContent = url;
+  new QRCode(document.getElementById('qr'), { text: url, width: 320, height: 320, correctLevel: QRCode.CorrectLevel.M });
+}
+</script>
+</body>
+</html>
